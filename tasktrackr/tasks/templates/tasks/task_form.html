@@ -1,0 +1,103 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{{ title }} — TaskTrackr{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ title }}</h1>
+  <p class="subtitle">
+    {% if prefilled_date %}
+      Adding a task due {{ prefilled_date }}
+    {% else %}
+      Fill in the details below to save your task
+    {% endif %}
+  </p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="content-card">
+      <div class="card-body-inner">
+        <form method="post">
+          {% csrf_token %}
+          {% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
+          {% if calendar_year %}<input type="hidden" name="calendar_year" value="{{ calendar_year }}">{% endif %}
+          {% if calendar_month %}<input type="hidden" name="calendar_month" value="{{ calendar_month }}">{% endif %}
+
+          <div class="mb-3">
+            <label class="form-label fw-medium" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+            {{ form.description }}
+            {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium" for="{{ form.category_select.id_for_label }}">{{ form.category_select.label }}</label>
+            {{ form.category_select }}
+            {% if form.category_select.errors %}<div class="text-danger small">{{ form.category_select.errors }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3" id="newCategoryField" style="display: none;">
+            <label class="form-label fw-medium" for="{{ form.category_new.id_for_label }}">{{ form.category_new.label }}</label>
+            {{ form.category_new }}
+            {% if form.category_new.errors %}<div class="text-danger small">{{ form.category_new.errors }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium" for="{{ form.priority.id_for_label }}">{{ form.priority.label }}</label>
+            {{ form.priority }}
+            {% if form.priority.errors %}<div class="text-danger small">{{ form.priority.errors }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium" for="{{ form.due_date.id_for_label }}">{{ form.due_date.label }}</label>
+            {{ form.due_date }}
+            {% if form.due_date.errors %}<div class="text-danger small">{{ form.due_date.errors }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check">
+              {{ form.is_completed }}
+              <label class="form-check-label" for="{{ form.is_completed.id_for_label }}">{{ form.is_completed.label }}</label>
+            </div>
+            {% if form.is_completed.errors %}<div class="text-danger small">{{ form.is_completed.errors }}</div>{% endif %}
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-check-lg"></i> Save
+            </button>
+            <a href="{{ cancel_href }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const select = document.getElementById('{{ form.category_select.id_for_label }}');
+  const newField = document.getElementById('newCategoryField');
+  const newInput = document.getElementById('{{ form.category_new.id_for_label }}');
+  const NEW_VALUE = '__new__';
+
+  function toggleNewCategory() {
+    const show = select.value === NEW_VALUE;
+    newField.style.display = show ? 'block' : 'none';
+    newInput.required = show;
+    if (!show) newInput.value = '';
+  }
+
+  select.addEventListener('change', toggleNewCategory);
+  toggleNewCategory();
+})();
+</script>
+{% endblock %}

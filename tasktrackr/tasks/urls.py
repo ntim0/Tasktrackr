@@ -1,0 +1,14 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.task_list, name='task_list'),
+    path('create/', views.task_create, name='task_create'),
+    path('edit/<int:pk>/', views.task_edit, name='task_edit'),
+    path('delete/<int:pk>/', views.task_delete, name='task_delete'),
+    path('toggle/<int:pk>/', views.task_toggle_complete, name='task_toggle'),
+    path('calendar/', views.task_calendar, name='task_calendar'),
+    path('chat/', views.chat, name='chat'),
+    path('chat/api/', views.chat_api, name='chat_api'),
+    path('chat/clear/', views.chat_clear, name='chat_clear'),
+]
